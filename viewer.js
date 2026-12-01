@@ -13,6 +13,53 @@ function write_log(text, is_ok) {
   log.textContent = text;
 }
 
+// 顯示體重與熱量總計
+function show_profile(data) {
+  if (typeof data.weight_kg === "number") element_of("weight_input").value = String(data.weight_kg);
+  element_of("record_count").textContent = String(data.record_count ?? 0);
+  element_of("total_kcal").textContent = typeof data.weight_kg === "number"
+    ? Number(data.total_kcal ?? 0).toFixed(1)
+    : "請先設定體重";
+}
+
+// ==========================================
+// 體重：讀取 / 儲存 (儲存後伺服器立即重新計算熱量)
+// ==========================================
+async function load_profile() {
+  const result = await Calorie_Session.call_api("/profile", { method: "GET" });
+  if (!result) return;
+  if (!result.ok) { write_log("讀取體重失敗：" + Calorie_Session.error_of(result), false); return; }
+  show_profile(result.data);
+}
+
+async function save_weight() {
+  const weight = Number(element_of("weight_input").value);
+  if (!Number.isFinite(weight) || weight < 20 || weight > 300) {
+    write_log("體重需介於 20 ~ 300 kg", false);
+    return;
+  }
+
+  const button = element_of("btn_save_weight");
+  button.disabled = true;
+  write_log("儲存並重新計算中…", true);
+  try {
+    const result = await Calorie_Session.call_api("/profile", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ weight_kg: weight })
+    });
+    if (!result) return;
+    if (!result.ok) { write_log("儲存失敗：" + Calorie_Session.error_of(result), false); return; }
+
+    show_profile(result.data);
+    write_log("已儲存體重 " + result.data.weight_kg + " kg，重新計算 " + result.data.updated + " 筆紀錄", true);
+  } catch (e) {
+    write_log(e.message, false);
+  } finally {
+    button.disabled = false;
+  }
+}
+
 // ==========================================
 // 未登入或已過期：立即回登入頁 (畫面在確認前保持隱藏)
 // ==========================================
@@ -32,6 +79,7 @@ async function init() {
 
     if (!result.ok) write_log("伺服器回應 " + result.status + "：" + Calorie_Session.error_of(result), false);
 
+    await load_profile();
     // 之後在這裡呼叫 /api/records 顯示紀錄
   } catch (e) {
     document.body.classList.remove("hidden");
@@ -46,6 +94,7 @@ if (!session) {
   Calorie_Session.go_to_login("expired");
 } else {
   element_of("btn_sign_out").addEventListener("click", () => Calorie_Session.go_to_login("signed_out"));
+  element_of("btn_save_weight").addEventListener("click", save_weight);
 
   const remaining_ms = (session.expires_at - CALORIE_CONFIG.TOKEN_EXPIRY_MARGIN) * 1000 - Date.now();
   setTimeout(() => Calorie_Session.go_to_login("expired"), Math.max(remaining_ms, 0));

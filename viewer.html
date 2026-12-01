@@ -20,6 +20,15 @@
   <p>帳號：<span id="account_name"></span></p>
   <p><small>登入有效至 <span id="expires_at"></span>，過期後需重新登入。</small></p>
 
+  <h2>體重</h2>
+  <p><small>熱量依體重計算 (20 ~ 300 kg)；修改後所有紀錄會立即重新計算。</small></p>
+  <label for="weight_input">體重 (kg)</label>
+  <input id="weight_input" type="number" min="20" max="300" step="0.1" inputmode="decimal">
+  <div class="buttons"><button id="btn_save_weight">儲存體重</button></div>
+
+  <h2>熱量總計</h2>
+  <p class="notice"><span id="total_kcal">-</span> kcal <small>(共 <span id="record_count">0</span> 筆紀錄)</small></p>
+
   <h2>遊玩紀錄</h2>
   <pre id="records">成績與熱量紀錄功能建置中</pre>
 

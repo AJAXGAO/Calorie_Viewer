@@ -16,3 +16,11 @@ h2 { font-size: 1.1rem; margin-top: 1.5rem; }
 .rule { margin: .2rem 0 0; }
 button.link { background: none; border: none; color: #0b62c4; text-decoration: underline; padding: .5rem 0; }
 .notice { font-size: 1.05rem; }
+
+/* 遊玩紀錄表格 */
+.table_wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+th, td { padding: .4rem .5rem; border-bottom: 1px solid #ddd; text-align: left; white-space: nowrap; }
+th { background: #f4f4f4; font-weight: 600; }
+td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.muted { color: #888; }

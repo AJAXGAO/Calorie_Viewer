@@ -52,12 +52,79 @@ async function save_weight() {
     if (!result.ok) { write_log("儲存失敗：" + Calorie_Session.error_of(result), false); return; }
 
     show_profile(result.data);
+    await load_records();
     write_log("已儲存體重 " + result.data.weight_kg + " kg，重新計算 " + result.data.updated + " 筆紀錄", true);
   } catch (e) {
     write_log(e.message, false);
   } finally {
     button.disabled = false;
   }
+}
+
+// ==========================================
+// 遊玩紀錄表格 (輸出一律 textContent)
+// ==========================================
+
+// Song_002_Chart_Easy → ["Song_002", "Easy"]
+function split_score_id(score_id) {
+  const match = /^(Song_\d+)_Chart_([A-Za-z]+)$/.exec(score_id || "");
+  return match ? [match[1], match[2]] : [score_id || "?", ""];
+}
+
+// 秒數 → m:ss
+function format_duration(seconds) {
+  const total = Math.max(0, Math.round(Number(seconds) || 0));
+  return Math.floor(total / 60) + ":" + String(total % 60).padStart(2, "0");
+}
+
+function add_cell(row, text, class_name) {
+  const cell = document.createElement("td");
+  cell.textContent = text;
+  if (class_name) cell.className = class_name;
+  row.appendChild(cell);
+  return cell;
+}
+
+function show_records(records) {
+  const body = element_of("records_body");
+  body.replaceChildren();
+
+  if (!records.length) {
+    element_of("records_table").classList.add("hidden");
+    element_of("records_status").textContent = "尚無紀錄。登入遊戲後遊玩一首，結算時會自動上傳。";
+    return;
+  }
+
+  for (const record of records) {
+    const row = document.createElement("tr");
+    const [song, difficulty] = split_score_id(record.score_id);
+
+    // 匯入的紀錄沒有實際遊玩時間
+    const time_cell = add_cell(row, record.imported ? "匯入" : new Date(record.played_at).toLocaleString("zh-TW"));
+    if (record.imported) time_cell.className = "muted";
+
+    add_cell(row, song);
+    add_cell(row, difficulty);
+    add_cell(row, String(record.score ?? 0), "num");
+    add_cell(row, record.combo_name || "");
+    add_cell(row, format_duration(record.duration_seconds), "num");
+    add_cell(row, typeof record.kcal === "number" ? record.kcal.toFixed(1) + " kcal" : "-", "num");
+    body.appendChild(row);
+  }
+
+  element_of("records_table").classList.remove("hidden");
+  element_of("records_status").textContent = "";
+}
+
+async function load_records() {
+  const result = await Calorie_Session.call_api("/records?limit=100", { method: "GET" });
+  if (!result) return;
+  if (!result.ok) {
+    element_of("records_status").textContent = "讀取紀錄失敗：" + Calorie_Session.error_of(result);
+    return;
+  }
+  show_records(Array.isArray(result.data.records) ? result.data.records : []);
+  if (result.data.truncated) element_of("records_status").textContent = "只顯示最近 100 筆";
 }
 
 // ==========================================
@@ -80,7 +147,7 @@ async function init() {
     if (!result.ok) write_log("伺服器回應 " + result.status + "：" + Calorie_Session.error_of(result), false);
 
     await load_profile();
-    // 之後在這裡呼叫 /api/records 顯示紀錄
+    await load_records();
   } catch (e) {
     document.body.classList.remove("hidden");
     write_log(e.message, false);

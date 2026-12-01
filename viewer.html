@@ -9,7 +9,7 @@
 <meta name="referrer" content="no-referrer">
 
 <title>熱量紀錄</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body class="hidden">
   <div class="header">
@@ -30,12 +30,20 @@
   <p class="notice"><span id="total_kcal">-</span> kcal <small>(共 <span id="record_count">0</span> 筆紀錄)</small></p>
 
   <h2>遊玩紀錄</h2>
-  <pre id="records">成績與熱量紀錄功能建置中</pre>
+  <p id="records_status"><small>載入中…</small></p>
+  <div class="table_wrap">
+    <table id="records_table" class="hidden">
+      <thead>
+        <tr><th>時間</th><th>歌曲</th><th>難度</th><th>分數</th><th>評價</th><th>時長</th><th>熱量</th></tr>
+      </thead>
+      <tbody id="records_body"></tbody>
+    </table>
+  </div>
 
   <pre id="log"></pre>
 
 <script src="config.js"></script>
 <script src="session.js"></script>
-<script src="viewer.js"></script>
+<script src="viewer.js?v=3"></script>
 </body>
 </html>
